@@ -1263,8 +1263,8 @@ export default {
         if (order) {
           this.order = order.data
           this.clearCart()
-          if (order.orderStatus === 'confirmed') {
-            await this.placeOrderTracker()
+          if (order.data.orderStatus === 'confirmed') {
+            await this.placeOrderTracker(order.data)
           }
         }
         setTimeout(() => {
@@ -1943,9 +1943,25 @@ export default {
         this.loadingPayment = false
       }
     },
-    async placeOrderTracker() {
+    async placeOrderTracker(order) {
       if (window.dataLayer) {
-        window.dataLayer.push({event: 'Purchase'})
+        window.dataLayer.push({
+          event: 'Purchase',
+          currency: 'HKD',
+          value: order.paidTotal,
+          transaction_id: order.orderNumber,
+          items: order.items.map(item => ({
+              item_id: item.product.id,
+              item_name: item.product.name.zh,
+              item_brand: "MyFridge",
+              item_category: item.product.category.name.zh,
+              item_category2: item.product.category.name.en,
+              price: item.unitPrice,
+              quantity: item.quantity
+            })
+          )
+
+        })
       }
     },
     submitOrderToAsiaPay(params) {

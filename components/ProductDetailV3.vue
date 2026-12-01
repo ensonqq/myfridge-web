@@ -240,8 +240,9 @@ export default {
       await this.$api.updateCart(pureCartItemToApi)
 
       // after cart array update in backend, initiate tracker
-      if (indexInCart > -1 && pureCartItemToApi[indexInCart] && pureCartItemToApi[indexInCart].quantity > 0) {
-        const product = this.cart[indexInCart]
+      // only fire on positive add action (not deduct)
+      const quantityDelta = byButton ? _.toInteger(event) : _.toInteger(event) - this.getValueFromCart
+      if (quantityDelta > 0 && indexInCart > -1 && pureCartItemToApi[indexInCart] && pureCartItemToApi[indexInCart].quantity > 0) {
         await this.addToCartTracker()
       }
     },
